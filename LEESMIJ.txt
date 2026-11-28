@@ -24,7 +24,7 @@ voor alle inventarisgegevens, foto's en zoekertjestekst.
 Open Filters om extra filters te kiezen. Het aantal actieve filters staat erbij.
 Via Tabel krijg je alle 15 kolommen. Zoeken, filters en sortering gelden voor
 beide weergaven. Sorteren kan via de keuzelijst of de kolomtitels in de tabel.
-Via Kaartprijs kies je zonder doos, met doos of met doos als nieuw.
+De kaart toont standaard de prijs met doos als die is ingevuld, anders de prijs zonder doos. Via Kaartprijs kun je ook één vaste prijssoort kiezen.
 Het prijsfilter blijft op de vraagprijs zonder doos werken.
 Exporteer CSV downloadt de getoonde modellen (na zoeken, filters en sortering)
 met alle 15 kolommen plus Opmerking. Het bestand opent direct in Excel

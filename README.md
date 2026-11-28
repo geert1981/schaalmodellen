@@ -94,7 +94,7 @@ De `.cmd`-bestanden zoeken zelf een geschikte Python. Ze nemen bij voorkeur de i
 ## Functies
 
 ### Weergaven
-- **Foto-overzicht** (start): kaarten met foto, locatie, status en een instelbare vraagprijs: zonder doos, met doos of met doos als nieuw. De keuze wordt onthouden.
+- **Foto-overzicht** (start): kaarten met foto, locatie, status en een vraagprijs. Standaard toont elke kaart de prijs met doos als die is ingevuld, anders de prijs zonder doos. Via **Kaartprijs** kun je ook één vaste prijssoort kiezen. De keuze wordt onthouden.
 - **Tabel**: alle 15 kolommen. Sorteren kan via de kolomtitels.
 - **Per locatie**: modellen gegroepeerd per locatienummer, met aantal en waarde te koop per locatie. Met **Afdrukken** krijg je een lijst per locatie.
 - **Kalender**: maandoverzicht en een lijst met komende afspraken.
