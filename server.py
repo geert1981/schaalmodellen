@@ -7,6 +7,7 @@ from email.parser import BytesParser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import math
+import os
 import re
 from pathlib import Path
 import secrets
@@ -539,11 +540,11 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(raw)
 
     def valid_host(self):
-        return self.headers.get('Host') == f'127.0.0.1:{self.server.server_port}'
+        return self.headers.get('Host') in self.server.browser_origins
 
     def do_GET(self):
         if not self.valid_host():
-            self.send_json(403, {'error': 'Open de app via het lokale adres 127.0.0.1.'})
+            self.send_json(403, {'error': 'Gebruik het ingestelde adres van de inventaris.'})
             return
         route = unquote(urlsplit(self.path).path)
         directory = self.server.directory
@@ -590,7 +591,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(404, {'error': 'Bestand niet gevonden.'})
 
     def do_POST(self):
-        origin = f'http://127.0.0.1:{self.server.server_port}'
+        origin = self.server.browser_origins.get(self.headers.get('Host'))
         if not self.valid_host() or self.headers.get('Origin') != origin or not secrets.compare_digest(self.headers.get('X-Inventaris-Token', ''), self.server.token):
             # Lees kleine afgewezen verzoeken leeg, anders kan Windows de 403 met een TCP-reset afbreken.
             try:
@@ -706,7 +707,14 @@ def make_thumbnails(directory):
 
 
 def create_server(directory=DIRECTORY, port=DEFAULT_PORT):
+    https_host = os.environ.get('INVENTARIS_HTTPS_HOST')
+    if https_host and not re.fullmatch(r'[a-z0-9.-]+(?::[0-9]{1,5})?', https_host):
+        raise ValueError('INVENTARIS_HTTPS_HOST verwacht een hostnaam met eventueel een poort.')
     server = LocalHTTPServer(('127.0.0.1', port), Handler)
+    local_host = f'127.0.0.1:{server.server_port}'
+    server.browser_origins = {local_host: f'http://{local_host}'}
+    if https_host:
+        server.browser_origins[https_host] = f'https://{https_host}'
     server.directory = Path(directory).resolve()
     server.token = secrets.token_urlsafe(32)
     server.daemon_threads = True
