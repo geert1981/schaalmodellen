@@ -409,6 +409,28 @@ class InventoryTests(unittest.TestCase):
         for bad in ({'price': '-1', 'date': '2026-11-17'}, {'price': '10', 'date': 'not-a-date'}):
             self.assertEqual(self.json_post('/api/status', {**metadata, 'sale': bad})[0], 400)
 
+    def test_card_box_changes_only_box_for_excel_and_local_models(self):
+        excel_before = self.source.read_bytes()
+        self.assertEqual(self.post(self.metadata())[0], 200)
+        for record in b.snapshot(self.directory)['records']:
+            values = record['values']
+            key = str(values[0])
+            metadata = {'id': key, 'identity': values[1:6]}
+            self.assertEqual(self.json_post('/api/box', {**metadata, 'box': 'Misschien'})[0], 400)
+            self.assertEqual(self.json_post('/api/box', {**metadata, 'identity': [], 'box': 'Ja'})[0], 400)
+            for box in ('Ja', 'Nee', 'Onbekend'):
+                status, response = self.json_post('/api/box', {**metadata, 'box': box})
+                self.assertEqual(status, 200, response)
+                saved = next(r for r in b.snapshot(self.directory)['records'] if str(r['values'][0]) == key)
+                self.assertEqual(saved['values'], values[:10] + [box] + values[11:])
+                self.assertEqual(saved.get('extra'), record.get('extra'))
+                change = b.load_local(self.directory)['history'][key][-1]
+                self.assertEqual([field['field'] for field in change['changes']], ['value:10'])
+            self.assertEqual(self.json_post('/api/box', {**metadata, 'box': 'Ja'})[0], 200)
+        b.main(self.directory)
+        self.assertEqual([r['values'][10] for r in b.snapshot(self.directory)['records']], ['Ja', 'Ja'])
+        self.assertEqual(self.source.read_bytes(), excel_before)
+
     def make_bundle(self, records, **changes):
         metadata = {'requestId': 'bundle-test', 'name': 'Klassiekers', 'buyer': 'Jan', 'contact': 'Testcontact', 'total': '120,50', 'status': 'Gereserveerd', 'members': [{'id': str(r['values'][0]), 'identity': r['values'][1:6]} for r in records], 'appointment': {'start': '2026-11-20T14:30', 'duration': 30}, 'note': 'Samen afhalen'}
         metadata.update(changes)

@@ -319,6 +319,24 @@ def save_status(directory, metadata):
     return save_model(directory, request, {})
 
 
+def save_box(directory, metadata):
+    if not isinstance(metadata, dict) or metadata.get('box') not in ('Ja', 'Nee', 'Onbekend'):
+        raise ValueError('Kies Ja, Nee of Onbekend voor de doos.')
+    local = bijwerken.load_local(directory)
+    before_local = copy.deepcopy(local)
+    data = bijwerken.merge_local(bijwerken.snapshot(directory), copy.deepcopy(local))
+    key = metadata.get('id')
+    record = next((r for r in data['records'] if str(r['values'][0]) == key), None)
+    if not record or metadata.get('identity') != record['values'][1:6]:
+        raise ValueError('Dit model ontbreekt of is gewijzigd. Vernieuw de pagina.')
+    values = record['values'][:]
+    if values[10] != metadata['box']:
+        values[10] = metadata['box']
+        beheer.put_fields(local, record, values)
+        commit_local(directory, local, data, before_local, 'Doos gewijzigd')
+    return key
+
+
 def save_bundle(directory, metadata):
     local = bijwerken.load_local(directory)
     before_local = copy.deepcopy(local)
@@ -609,6 +627,9 @@ class Handler(BaseHTTPRequestHandler):
                 elif route == '/api/status':
                     metadata = json.loads(raw.decode('utf-8'))
                     key = save_status(self.server.directory, metadata)
+                    self.send_json(200, {'ok': True, 'id': key})
+                elif route == '/api/box':
+                    key = save_box(self.server.directory, json.loads(raw.decode('utf-8')))
                     self.send_json(200, {'ok': True, 'id': key})
                 elif route in ('/api/bulk', '/api/bulk/preview'):
                     metadata = json.loads(raw.decode('utf-8'))

@@ -40,6 +40,7 @@ a.secondarybutton{display:inline-block;text-decoration:none;color:var(--ink)}
 @media(max-width:700px){.apptgrid{grid-template-columns:1fr 1fr}.calday{min-height:64px;padding:3px}.calevent{font-size:10px;padding:2px 3px}.calnav h3{min-width:0;font-size:18px}.apptwhen{min-width:0}}
 [data-theme="dark"] .calhead{background:#22302b}[data-theme="dark"] .calday,[data-theme="dark"] .apptrow{background:#1a2420}[data-theme="dark"] .calday.other{background:#151d1a;color:#5f6b65}[data-theme="dark"] .calevent{background:#1f3d2a;color:#9bd5a5}[data-theme="dark"] .calevent.past{background:#2c2c2a;color:#a9a9a2}[data-theme="dark"] .cardappt{color:#e2c27a}
 .cardlocrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}.cardlocrow .cardlocation{margin:0;min-width:0}.cardlocrow>.badge,.cardlocrow>select{flex-shrink:0}.cardlocrow select.cardstatus{display:inline-block;width:auto;max-width:100%;margin:0;padding:3px 6px;border:1px solid transparent;font-size:11px;cursor:pointer}.cardlocrow select.cardstatus:hover{border-color:currentColor}
+.cardmeta .cardbrand{min-width:0;overflow-wrap:anywhere}.cardbox{display:flex;align-items:center;gap:6px;flex-shrink:0;font-size:11px}.cardbox select{width:auto;margin:0;padding:3px 6px;font-size:11px;cursor:pointer}
 .pricefilter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:420px;margin-top:12px}
 .locationtools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.locationtools .tablehint{margin:0}
 .locationgroup{background:#fff;border:1px solid var(--line);border-radius:8px;margin-bottom:16px;overflow:hidden}.locationgroup h3{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0;padding:12px 14px;font:600 17px "Segoe UI",sans-serif;color:var(--green);border-bottom:1px solid var(--line)}.locationgroup h3 span{font-size:12px;font-weight:400;color:var(--muted)}
@@ -207,6 +208,7 @@ function modelCard(record){
  else {const placeholder=document.createElement('span');placeholder.className='nophoto';placeholder.innerHTML='<svg viewBox="0 0 120 50" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 34V25l17-5 14-13h35l17 15 16 4 3 8H10Z"/><path d="M34 20h49L72 11H45Z"/><circle cx="30" cy="35" r="8" fill="var(--paper)"/><circle cx="92" cy="35" r="8" fill="var(--paper)"/></svg>Foto volgt';photo.append(placeholder);}
  const body=document.createElement('div');body.className='cardbody';if(selectionMode){body.append(modelSelection(record));card.classList.toggle('isselected',selectedModels.has(String(v[0])));}
  const brand=document.createElement('div');brand.className='cardbrand';brand.textContent=v[1];
+ const meta=document.createElement('div');meta.className='cardmeta';meta.append(brand,cardBox(record));
  const title=document.createElement('h3');title.textContent=v[2];
  const line=document.createElement('p');line.className='cardline';line.textContent=[v[3],v[4],v[7]].filter(value=>!isUnknown(value)).join(' · ')||'Details nog aan te vullen';
  const location=document.createElement('p');location.className='cardlocation';location.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 14.5s-4.5-4.3-4.5-8A4.5 4.5 0 0 1 12.5 6.5c0 3.7-4.5 8-4.5 8Z"/><circle cx="8" cy="6.5" r="1.6"/></svg>';location.append(document.createTextNode(isUnknown(v[9])?'Locatie onbekend':'Locatie '+v[9]));if(isUnknown(v[9]))location.classList.add('unknownlocation');
@@ -215,7 +217,7 @@ function modelCard(record){
  const price=document.createElement('div');price.className='cardprice';const priceLabel=document.createElement('span');priceLabel.className='pricelabel';priceLabel.textContent=PRICE_LABELS[cardPriceIndex];price.append(priceLabel,document.createTextNode(isUnknown(v[cardPriceIndex])?'Prijs onbekend':formatValue(v[cardPriceIndex],cardPriceIndex)));
  const button=document.createElement('button');button.type='button';button.className='detailbutton';button.textContent='Bekijk model →';button.addEventListener('click',()=>openDetails(record));bottom.append(price,button);
  const locrow=document.createElement('div');locrow.className='cardlocrow';locrow.append(location,appConfig?cardStatusSelect(record):statusBadge(v[14]));
- body.append(brand,title,line,locrow);
+ body.append(meta,title,line,locrow);
  const appt=record.appointment;if(appt&&apptEnd(appt)>=new Date()){const p=document.createElement('p');p.className='cardappt';p.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg>';p.append(document.createTextNode('Afspraak '+apptWhen(appt)));body.append(p);}
  const issueCount=(record.quality?.issues?.length||0)+(record.quality?.duplicates?.length?1:0);if(issueCount){const check=document.createElement('button');check.type='button';check.className='checkbutton';check.textContent='Controle: '+issueCount+' aandachtspunt'+(issueCount===1?'':'en');check.addEventListener('click',()=>openDetails(record));body.append(check);}if(record.bundle){const tag=document.createElement('button');tag.type='button';tag.className='checkbutton bundletag';tag.textContent='Bundel: '+record.bundle.name;tag.addEventListener('click',()=>startBundleEdit(record.bundle.id));body.append(tag);}body.append(bottom);card.append(photo,body);return card;
 }
@@ -356,6 +358,21 @@ function cardStatusSelect(record){
   try{await saveStatus(record,select.value);location.reload();}
   catch(error){if(!error.cancelled)alert(error.message);select.value=currentStatus(record);select.disabled=false;select.title='Status wijzigen (wordt meteen opgeslagen)';}});
  return select;
+}
+function cardBox(record){
+ const values=record.values,choices=['Ja','Nee','Onbekend'];
+ const current=choices.find(choice=>fold(choice)===fold(values[10]).trim())||'Onbekend';
+ const field=document.createElement(appConfig?'label':'span');field.className='cardbox';
+ if(!appConfig){field.textContent='Doos: '+current;return field;}
+ field.textContent='Doos';
+ const select=document.createElement('select');select.setAttribute('aria-label','Doos bij '+values[1]+' '+values[2]+' (nr. '+values[0]+')');
+ select.append(...choices.map(choice=>new Option(choice,choice)));select.value=current;field.append(select);
+ select.addEventListener('change',async()=>{
+  select.disabled=true;
+  try{await appPost('/api/box',JSON.stringify({id:String(values[0]),identity:values.slice(1,6),box:select.value}));location.reload();}
+  catch(error){select.value=current;select.disabled=false;alert(error.message);}
+ });
+ return field;
 }
 document.getElementById('closeDialog').addEventListener('click',()=>document.getElementById('modelDialog').close());
 document.getElementById('copyAd').addEventListener('click',async()=>{try{const plain=adPlain(activeAd);if(window.ClipboardItem&&navigator.clipboard.write){try{await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([plain],{type:'text/plain'}),'text/html':new Blob([adHtml(activeAd)],{type:'text/html'})})]);}catch{await navigator.clipboard.writeText(plain);}}else await navigator.clipboard.writeText(plain);document.getElementById('copyStatus').textContent='Zoekertje gekopieerd.';}catch{const range=document.createRange();range.selectNodeContents(document.getElementById('adText'));const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);document.getElementById('copyStatus').textContent='Tekst geselecteerd. Druk op Ctrl+C om te kopiëren.';}});
