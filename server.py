@@ -582,6 +582,9 @@ class Handler(BaseHTTPRequestHandler):
             if not content_type:
                 self.send_json(404, {'error': 'Foto niet gevonden.'})
                 return
+        elif route in ('/favicon.ico', '/favicon-16.png', '/favicon-32.png', '/apple-touch-icon.png', '/icon-192.png', '/icon-512.png', '/site.webmanifest'):
+            path = CODE_DIR / 'assets' / route.lstrip('/')
+            content_type = {'/favicon.ico': 'image/vnd.microsoft.icon', '/favicon-16.png': 'image/png', '/favicon-32.png': 'image/png', '/apple-touch-icon.png': 'image/png', '/icon-192.png': 'image/png', '/icon-512.png': 'image/png', '/site.webmanifest': 'application/manifest+json'}.get(route)
         else:
             self.send_json(404, {'error': 'Niet gevonden.'})
             return
