@@ -405,6 +405,7 @@ class InventoryTests(unittest.TestCase):
         server.rebuild(self.directory)
         saved = b.snapshot(self.directory)['records'][0]
         self.assertEqual(saved['values'][14], 'Verkocht')
+        self.assertEqual(saved['values'][9], 'Onbekend')
         self.assertEqual(saved['sale'], {'price': 0, 'date': '2026-11-17'})
         for bad in ({'price': '-1', 'date': '2026-11-17'}, {'price': '10', 'date': 'not-a-date'}):
             self.assertEqual(self.json_post('/api/status', {**metadata, 'sale': bad})[0], 400)
@@ -455,6 +456,7 @@ class InventoryTests(unittest.TestCase):
         server.rebuild(self.directory)
         sold = b.snapshot(self.directory)
         self.assertEqual(sold['bundles'][0]['total'], 120.5)
+        self.assertTrue(all(r['values'][9] == 'Onbekend' for r in sold['records']))
         self.assertTrue(all(r['values'][14] == 'Verkocht' and r['sale']['price'] is None for r in sold['records']))
         self.assertEqual(self.json_post('/api/bundles', {'id': key, 'action': 'cancel'})[0], 200)
         restored = b.snapshot(self.directory)
@@ -684,6 +686,7 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(self.json_post('/api/bulk', payload)[0], 200)
         saved = b.snapshot(self.directory)['records']
         self.assertEqual([r['sale']['price'] for r in saved], [0, 65.5])
+        self.assertTrue(all(r['values'][9] == 'Onbekend' for r in saved))
         self.assertTrue(all(r['values'][14] == 'Verkocht' and r['sale']['date'] == '2026-11-17' for r in saved))
         before = (self.directory / b.LOCAL_FILE).read_bytes()
         payload['salePrices'][str(records[1]['values'][0])] = '-10'

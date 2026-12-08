@@ -160,6 +160,8 @@ def save_model(directory, metadata, uploads):
                 values[index] = existing['values'][index]
         if existing.get('bundle') and (values[14] != existing['values'][14] or 'sale' in metadata):
             raise ValueError('Beheer status en verkoopgegevens van dit model via de verkoopbundel.')
+    if str(values[14]).casefold() == 'verkocht':
+        values[9] = 'Onbekend'
     matches = collectie.duplicates(data['records'], values, key)
     if matches and metadata.get('confirmDuplicate') is not True:
         raise DuplicateModelError(matches)
@@ -422,6 +424,8 @@ def save_bundle(directory, metadata):
             members.append({'id': model_id, 'identity': beheer.identity(record), 'title': str(record['values'][1]) + ' ' + str(record['values'][2])})
             values = record['values'][:]
             values[14] = status
+            if status == 'Verkocht':
+                values[9] = 'Onbekend'
             beheer.put_fields(local, record, values)
         prior = {model_id: prior[model_id] for model_id in seen}
         bundle = {'id': key, 'requestId': (old or {}).get('requestId', metadata.get('requestId', '')), 'name': text(metadata.get('name', ''), 500) or 'Bundel voor ' + buyer, 'buyer': buyer, 'contact': text(metadata.get('contact', ''), 500), 'note': text(metadata.get('note', ''), 2000), 'status': status, 'total': total, 'date': date if status == 'Verkocht' else None, 'members': members, 'appointment': appointment, 'prior': prior}
@@ -476,6 +480,8 @@ def bulk_models(directory, metadata, *, preview=False):
                 raise ValueError('Kies een geldige status.')
             value = choices[value.casefold()]
         prepared[index] = value
+    if prepared.get(14) == 'Verkocht':
+        prepared[9] = 'Onbekend'
     sale_prices = metadata.get('salePrices', {})
     if not isinstance(sale_prices, dict):
         raise ValueError('Ongeldige verkoopprijzen.')
