@@ -49,8 +49,20 @@ def atomic_write(path, content):
 
 
 def rebuild(directory):
-    data = bijwerken.merge_local(bijwerken.snapshot(directory), bijwerken.load_local(directory))
-    atomic_write(directory / 'index.html', bijwerken.render_html(directory, data))
+    local = bijwerken.load_local(directory)
+    data = bijwerken.merge_local(bijwerken.snapshot(directory), copy.deepcopy(local))
+    sold_with_location = [r for r in data['records']
+                          if str(r['values'][14]).strip().casefold() == 'verkocht'
+                          and r['values'][9] not in ('Onbekend', '', None)]
+    if sold_with_location:
+        before_local = copy.deepcopy(local)
+        for record in sold_with_location:
+            values = record['values'][:]
+            values[9] = 'Onbekend'
+            beheer.put_fields(local, record, values)
+        commit_local(directory, local, data, before_local, 'Locatie van verkocht model gewist')
+    else:
+        atomic_write(directory / 'index.html', bijwerken.render_html(directory, data))
 
 
 def commit_local(directory, local, before_data, before_local, action, undo_of=None):

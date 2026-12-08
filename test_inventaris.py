@@ -397,6 +397,21 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(collectie.ad_prices('Vraagprijs: € 1.250,50'), [1250.5])
         self.assertEqual(collectie.ad_prices('Model 123 uit 1967'), [])
 
+    def test_rebuild_clears_existing_sold_locations_once(self):
+        workbook(self.source, location='15')
+        b.main(self.directory)
+        record = b.snapshot(self.directory)['records'][0]
+        local = b.load_local(self.directory)
+        values = record['values'][:]
+        values[14] = 'Verkocht'
+        beheer.put_fields(local, record, values)
+        (self.directory / b.LOCAL_FILE).write_text(json.dumps(local), encoding='utf-8')
+        server.rebuild(self.directory)
+        self.assertEqual(b.snapshot(self.directory)['records'][0]['values'][9], 'Onbekend')
+        revision = server.revision(self.directory)
+        server.rebuild(self.directory)
+        self.assertEqual(server.revision(self.directory), revision)
+
     def test_quick_status_records_real_sale_and_preserves_excel_link(self):
         record = b.snapshot(self.directory)['records'][0]
         metadata = {'id': '1', 'identity': record['values'][1:6], 'status': 'Verkocht', 'sale': {'price': '0', 'date': '2026-11-17'}}
