@@ -244,7 +244,7 @@ JPG, PNG, WebP en GIF worden ondersteund. De limieten zijn 20 foto's per model, 
 
 Klik op een foto of op **Bekijk model**. Het detailvenster toont:
 
-- de lokaal opgeslagen foto's. Een klik opent het originele bestand.
+- de lokaal opgeslagen foto's als miniaturen. Tik op een foto voor de originele resolutie en op **Terug naar model** om de vergroting te sluiten.
 - de tekst voor het zoekertje, met een **kopieerknop**. Blokkeert de browser het kopiëren, dan wordt de tekst geselecteerd en druk je zelf op <kbd>Ctrl</kbd>+<kbd>C</kbd>.
 - een link naar de bronchat (hiervoor is internet nodig).
 
