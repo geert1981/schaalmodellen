@@ -470,7 +470,7 @@ def bulk_models(directory, metadata, *, preview=False):
     members, fields = metadata.get('members'), metadata.get('fields')
     if not isinstance(members, list) or not 1 <= len(members) <= 1000:
         raise ValueError('Selecteer tussen 1 en 1000 modellen.')
-    allowed = {6, 7, 9, 10, 11, 12, 13, 14}
+    allowed = {4, 6, 7, 9, 10, 11, 12, 13, 14}
     if not isinstance(fields, dict) or not fields:
         raise ValueError('Kies minstens één veld om aan te passen.')
     prepared = {}

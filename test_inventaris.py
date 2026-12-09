@@ -619,10 +619,14 @@ class InventoryTests(unittest.TestCase):
         source_hash = hashlib.sha256(self.source.read_bytes()).hexdigest()
         before_local = (self.directory / b.LOCAL_FILE).read_bytes()
         before_backups = len(collectie.list_backups(self.directory))
-        payload = self.bulk_payload(records, {'9': 'Doos B', '6': 'Goed', '11': '50,25'})
+        payload = self.bulk_payload(records, {'4': 'Kyosho', '9': 'Doos B', '6': 'Goed', '11': '50,25'})
         code, preview = self.json_post('/api/bulk/preview', payload)
         self.assertEqual(code, 200, preview)
         self.assertEqual(preview['updated'], 2)
+        for row in preview['rows']:
+            change = next(c for c in row['changes'] if c['field'] == '4')
+            self.assertEqual(change['before'], original[row['id']]['values'][4])
+            self.assertEqual(change['after'], 'Kyosho')
         self.assertEqual((self.directory / b.LOCAL_FILE).read_bytes(), before_local)
         self.assertEqual(len(collectie.list_backups(self.directory)), before_backups)
         code, result = self.json_post('/api/bulk', payload)
@@ -640,7 +644,11 @@ class InventoryTests(unittest.TestCase):
             self.assertEqual(local['history'][key][-1]['action'], 'Meerdere modellen aangepast')
         self.assertEqual(hashlib.sha256(self.source.read_bytes()).hexdigest(), source_hash)
         b.main(self.directory)
-        self.assertTrue(all(r['values'][9] == 'Doos B' for r in b.snapshot(self.directory)['records']))
+        records = b.snapshot(self.directory)['records']
+        self.assertTrue(all(r['values'][9] == 'Doos B' for r in records))
+        self.assertTrue(all(r['values'][4] == 'Kyosho' for r in records))
+        self.assertEqual(self.json_post('/api/bulk', self.bulk_payload(records, {'4': None}))[0], 200)
+        self.assertTrue(all(r['values'][4] == 'Onbekend' for r in b.snapshot(self.directory)['records']))
 
     def test_bulk_invalid_member_or_field_leaves_everything_unchanged(self):
         self.assertEqual(self.post(self.metadata())[0], 200)

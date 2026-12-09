@@ -180,7 +180,7 @@ De volledige ZIP-export bevat ook `verkoopbundels.json` en `wijzigingsgeschieden
 4. Klik **Wijzigingen bekijken** om per model de huidige en nieuwe waarden te controleren.
 5. Bevestig met de groene knop om alle gecontroleerde wijzigingen samen op te slaan.
 
-Je kunt locatie, conditie, schaal, doos, de drie vraagprijzen en status aanpassen. Niet gekozen velden, foto's, zoekertjesteksten, opmerkingen en afspraken blijven behouden. **Leegmaken** zet een veld expliciet op *Onbekend*; het is iets anders dan *Niet wijzigen*.
+Je kunt de miniatuurfabrikant, conditie, schaal, locatie, doos, de drie vraagprijzen en status aanpassen. Niet gekozen velden, foto's, zoekertjesteksten, opmerkingen en afspraken blijven behouden. **Leegmaken** zet een veld expliciet op *Onbekend*; het is iets anders dan *Niet wijzigen*.
 
 De selectie blijft bestaan wanneer je zoekt, filtert, sorteert of tussen weergaven wisselt. De balk vermeldt hoeveel geselecteerde modellen buiten de huidige filters vallen. Ook die modellen worden meegenomen en staan in het controlevenster. **Selectie wissen** of **Selectiemodus sluiten** maakt de selectie leeg. Een paginavernieuwing bewaart de selectie niet.
 
