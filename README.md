@@ -106,7 +106,7 @@ Zoeken, filters en sortering werken in alle weergaven, behalve in de kalender.
 - Onder **Filters** staan extra filters, die je kunt combineren. Het aantal actieve filters staat bij de knop. Je kunt onder meer filteren op:
   - **prijsgrens** (vraagprijs zonder doos), bijvoorbeeld van 20 tot en met 50 euro. Modellen zonder prijs vallen dan weg.
   - modellen **met foto's en/of zoekertjes**.
-  - **Status zoekertje**: vink één of meer statussen aan, bijvoorbeeld *Online* en *Gereserveerd* samen. **Alle** wist de keuze.
+  - **Fabrikant** en **Status zoekertje**: vink één of meer waarden aan, bijvoorbeeld de statussen *Online* en *Gereserveerd* samen. **Alle** wist de keuze.
 - **Wis filters** zet zoeken, filters en sortering terug.
 - Zoekterm, filters, sortering en weergave worden in de browser onthouden.
 

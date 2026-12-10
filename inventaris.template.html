@@ -228,7 +228,7 @@ function multiFilter(index,label,options){
  box.append(summary,list);wrapper.append(caption,box);update();
  return {index,element:wrapper,values:chosen,has:v=>options.includes(v),set:values=>{inputs.forEach(i=>i.checked=values.includes(i.value));update();},clear:()=>{inputs.forEach(i=>i.checked=false);update();}};
 }
-for(const [index,label,multi] of [[1,'Automerk'],[4,'Fabrikant'],[6,'Conditie'],[9,'Locatie'],[10,'Doos'],[14,'Status zoekertje',true]]){
+for(const [index,label,multi] of [[1,'Automerk'],[4,'Fabrikant',true],[6,'Conditie'],[9,'Locatie'],[10,'Doos'],[14,'Status zoekertje',true]]){
  if(hiddenColumns.has(index))continue;
  const options=[...new Set(data.records.map(r=>String(r.values[index])))].sort(collator.compare);
  const filter=(multi?multiFilter:singleFilter)(index,label,options);
