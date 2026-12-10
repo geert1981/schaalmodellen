@@ -47,7 +47,7 @@ a.secondarybutton{display:inline-block;text-decoration:none;color:var(--ink)}
 [data-theme="dark"] .calhead{background:#22302b}[data-theme="dark"] .calday,[data-theme="dark"] .apptrow{background:#1a2420}[data-theme="dark"] .calday.other{background:#151d1a;color:#5f6b65}[data-theme="dark"] .calevent{background:#1f3d2a;color:#9bd5a5}[data-theme="dark"] .calevent.past{background:#2c2c2a;color:#a9a9a2}[data-theme="dark"] .cardappt{color:#e2c27a}
 .cardlocrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}.cardlocrow .cardlocation{margin:0;min-width:0}.cardlocrow>.badge,.cardlocrow>select{flex-shrink:0}.cardlocrow select.cardstatus{display:inline-block;width:auto;max-width:100%;margin:0;padding:3px 6px;border:1px solid transparent;font-size:11px;cursor:pointer}.cardlocrow select.cardstatus:hover{border-color:currentColor}
 .cardmeta .cardbrand{min-width:0;overflow-wrap:anywhere}.cardbox{display:flex;align-items:center;gap:6px;flex-shrink:0;font-size:11px}.cardbox select{width:auto;margin:0;padding:3px 6px;font-size:11px;cursor:pointer}
-.multilabel{display:block;font-size:12px;font-weight:600;color:var(--muted)}.multiselect{position:relative;margin-top:6px}.multiselect summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;color:var(--ink);background:#fff;border:1px solid #cbd5cd;border-radius:6px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.multiselect summary::-webkit-details-marker{display:none}.multiselect summary::after{content:'';flex-shrink:0;width:7px;height:7px;margin:-4px 2px 0 0;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}.multiselect[open] summary::after{margin-top:3px;transform:rotate(-135deg)}.multioptions{position:absolute;z-index:20;top:calc(100% + 4px);left:0;right:0;min-width:180px;max-height:300px;overflow:auto;padding:5px;background:#fff;border:1px solid #cbd5cd;border-radius:6px;box-shadow:0 10px 30px #20342f26}.multioptions label{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:4px;font-size:14px;font-weight:400;color:var(--ink);cursor:pointer}.multioptions label:hover{background:#eef3ea}.multioptions input{display:inline-block;width:16px;height:16px;margin:0;padding:0;flex-shrink:0;accent-color:var(--green);cursor:pointer}.multioptions label:first-child{border-bottom:1px solid var(--line);border-radius:4px 4px 0 0;margin-bottom:3px}
+.multilabel{display:block;font-size:12px;font-weight:600;color:var(--muted)}.multiselect{position:relative;margin-top:6px}.multiselect summary{list-style:none;display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;color:var(--ink);background:#fff;border:1px solid #cbd5cd;border-radius:6px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.multiselect summary::-webkit-details-marker{display:none}.multiselect summary::after{content:'';flex-shrink:0;width:7px;height:7px;margin:-4px 2px 0 0;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}.multiselect[open] summary::after{margin-top:3px;transform:rotate(-135deg)}.multioptions{position:absolute;z-index:20;top:calc(100% + 4px);left:0;right:0;min-width:180px;max-height:300px;overflow:auto;padding:5px;background:#fff;border:1px solid #cbd5cd;border-radius:6px;box-shadow:0 10px 30px #20342f26}.multioptions label{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:4px;font-size:14px;font-weight:400;color:var(--ink);cursor:pointer}.multioptions label:hover{background:#eef3ea}.multioptions input{display:inline-block;width:16px;height:16px;margin:0;padding:0;flex-shrink:0;accent-color:var(--green);cursor:pointer}.multioptions label:first-child{border-bottom:1px solid var(--line);border-radius:4px 4px 0 0;margin-bottom:3px}
 [data-theme="dark"] .multiselect summary,[data-theme="dark"] .multioptions{background:#18221f;border-color:#3a4a44}[data-theme="dark"] .multioptions label:hover{background:#22302b}
 .pricefilter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:420px;margin-top:12px}
 .locationtools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.locationtools .tablehint{margin:0}
@@ -202,14 +202,6 @@ function selectRows(records,query,selected,column,direction){
  return direction*order;
  });
 }
-// Keuzelijst met één waarde.
-function singleFilter(index,label,options){
- const wrapper=document.createElement('label');wrapper.textContent=label;
- const select=document.createElement('select');select.setAttribute('aria-label',label);
- select.add(new Option('Alle',''));options.forEach(v=>select.add(new Option(v,v)));
- wrapper.append(select);select.addEventListener('change',render);
- return {index,element:wrapper,values:()=>select.value?[select.value]:[],has:v=>options.includes(v),set:list=>{select.value=list[0]??'';},clear:()=>{select.value='';}};
-}
 // Uitklaplijst met vinkjes: meerdere waarden tegelijk kiezen.
 function multiFilter(index,label,options){
  const wrapper=document.createElement('div');wrapper.className='multifilter';
@@ -228,10 +220,10 @@ function multiFilter(index,label,options){
  box.append(summary,list);wrapper.append(caption,box);update();
  return {index,element:wrapper,values:chosen,has:v=>options.includes(v),set:values=>{inputs.forEach(i=>i.checked=values.includes(i.value));update();},clear:()=>{inputs.forEach(i=>i.checked=false);update();}};
 }
-for(const [index,label,multi] of [[1,'Automerk'],[4,'Fabrikant',true],[6,'Conditie'],[9,'Locatie'],[10,'Doos'],[14,'Status zoekertje',true]]){
+for(const [index,label] of [[1,'Automerk'],[4,'Fabrikant'],[6,'Conditie'],[9,'Locatie'],[10,'Doos'],[14,'Status zoekertje']]){
  if(hiddenColumns.has(index))continue;
  const options=[...new Set(data.records.map(r=>String(r.values[index])))].sort(collator.compare);
- const filter=(multi?multiFilter:singleFilter)(index,label,options);
+ const filter=multiFilter(index,label,options);
  document.getElementById('filters').append(filter.element);filters.push(filter);
 }
 data.headers.forEach((name,index)=>{const th=document.createElement('th');th.scope='col';const button=document.createElement('button');button.type='button';button.textContent=name;button.addEventListener('click',()=>{sortDirection=sortColumn===index?-sortDirection:1;sortColumn=index;render();});th.append(button);th.hidden=hiddenColumns.has(index);document.getElementById('head').append(th);});
