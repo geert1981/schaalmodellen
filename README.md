@@ -200,6 +200,16 @@ De hele selectie wordt vooraf gecontroleerd. Bij een ongeldig of gewijzigd model
 
 Een nieuw model krijgt automatisch een nummer dat begint met `W-`.
 
+### Modelpakket importeren
+Een **modelpakket** is één ZIP-bestand met `model.json` en de foto's van één model, bijvoorbeeld gemaakt door ChatGPT. Het formaat staat in [MODELPAKKET.md](MODELPAKKET.md); een voorbeeld met demonstratiegegevens in `voorbeeld/modelpakket-voorbeeld.zip`.
+
+1. Klik op **Modelpakket importeren** en kies het ZIP-bestand. Uitpakken is niet nodig.
+2. De app controleert het pakket en opent het gewone formulier met de gegevens en foto's, in de volgorde van het pakket. Er is dan nog niets opgeslagen.
+3. Onder **Gegevens uit het modelpakket** staan ongeldige waarden (met de oorspronkelijke inhoud en de reden), ontbrekende of onleesbare foto's en de meldingen uit de export. Corrigeer een veld of kies uitdrukkelijk **Laat dit veld onbekend** of **Bewust overslaan**.
+4. Klik **Model opslaan**. Annuleren slaat niets op.
+
+Een pakket dat al is geïmporteerd (ook als het model in de prullenbak staat), wordt herkend aan zijn `package_id` en niet opnieuw opgeslagen. Omschrijvingen bij foto's worden alleen in de voorvertoning getoond.
+
 ### Bewerken
 Open **Bekijk model**, dan **Model bewerken**. Je kunt gegevens, opmerkingen, foto's en de zoekertjestekst wijzigen, ook bij modellen uit Excel. Het modelnummer blijft hetzelfde.
 
@@ -239,7 +249,7 @@ In **Model toevoegen** of **Model bewerken** kun je:
 
 Nieuwe foto's verschijnen meteen in een grote voorvertoning. Klik op een miniatuur om die groter te bekijken, blader met de pijlen en kies **Als hoofdfoto** om de geselecteerde foto vooraan te zetten. De bestaande pijltjes en verwijderknoppen blijven beschikbaar. Toegevoegde foto's worden pas bewaard met **Model opslaan**.
 
-JPG, PNG, WebP en GIF worden ondersteund. De limieten zijn 20 foto's per model, 15 MB per foto en 75 MB aan nog niet opgeslagen foto's. Ongeldige of te grote bestanden worden overgeslagen met een melding; de andere foto's blijven behouden. Plakken werkt wanneer de browser een echte afbeelding ontvangt, bijvoorbeeld na het kopiëren van een schermafbeelding, niet bij alleen een gekopieerde bestandsnaam of afbeeldingslink.
+JPG, PNG, WebP en GIF worden ondersteund. De limieten zijn 20 foto's per model, 15 MB per foto en 75 MB aan nog niet opgeslagen foto's; de server controleert ze bij opslaan opnieuw. Bij opslaan wordt elke nieuwe foto ook volledig gelezen (met Pillow, elk beeld van een animatie apart): beschadigde bestanden en beelden groter dan 20 000 pixels per zijde of 100 megapixel worden geweigerd. Het originele bestand wordt ongewijzigd bewaard. Ongeldige of te grote bestanden worden overgeslagen met een melding; de andere foto's blijven behouden. Plakken werkt wanneer de browser een echte afbeelding ontvangt, bijvoorbeeld na het kopiëren van een schermafbeelding, niet bij alleen een gekopieerde bestandsnaam of afbeeldingslink.
 
 ### Foto's en tekst bekijken
 
@@ -320,13 +330,15 @@ Je kunt modellen uit Excel zowel in Excel als via de pagina bijwerken.
 | `beheer.py` | Verkoopbundels, modelgeschiedenis en selectief terugdraaien |
 | `collectie.py` | Herstelpunten, volledige export en publicatie-/dubbelcontroles |
 | `miniaturen.py` | Maakt miniaturen in `fotos/_mini` |
+| `modelpakket.py` | Leest en controleert een modelpakket (ZIP); formaat in `MODELPAKKET.md` |
+| `voorbeeld/` | Voorbeeldmodelpakket en het script dat het aanmaakt |
 | `inventaris.template.html` | Sjabloon voor de pagina (HTML, CSS en JavaScript, allemaal ingebed) |
 | `test_inventaris.py` | Integratietests |
 | `requirements.txt` | Python-afhankelijkheden |
 | `data/` | Junction naar de gegevens in OneDrive (niet in Git) |
 
 > [!NOTE]
-> Houd `bijwerken.py`, `server.py`, `collectie.py`, `beheer.py`, `miniaturen.py`, `inventaris.template.html` en de `.cmd`-bestanden samen in één map.
+> Houd `bijwerken.py`, `server.py`, `collectie.py`, `beheer.py`, `miniaturen.py`, `modelpakket.py`, `inventaris.template.html` en de `.cmd`-bestanden samen in één map.
 
 ---
 
@@ -335,5 +347,5 @@ Je kunt modellen uit Excel zowel in Excel als via de pagina bijwerken.
 De integratietests draaien in tijdelijke mappen. Je echte collectie wordt dus niet gewijzigd.
 
 ```bash
-python -m unittest test_inventaris -v
+python -m unittest test_inventaris test_modelpakket -v
 ```

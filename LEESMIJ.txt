@@ -120,7 +120,7 @@ NA WIJZIGINGEN IN EXCEL
 Het programma gebruikt de Python-versie van Codex, of de Python-launcher
 indien die apart is geinstalleerd. Voor Parquet is pyarrow nodig.
 Eenmalig installeren: python -m pip install -r requirements.txt
-Bewaar bijwerken.py, server.py, collectie.py, miniaturen.py, inventaris.template.html en de cmd-bestanden samen.
+Bewaar bijwerken.py, server.py, collectie.py, miniaturen.py, modelpakket.py, inventaris.template.html en de cmd-bestanden samen.
 Bij een fout tijdens het inlezen blijft de vorige pagina behouden.
 
 BRON

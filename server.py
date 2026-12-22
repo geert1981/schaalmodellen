@@ -22,6 +22,7 @@ import bijwerken
 import miniaturen
 import collectie
 import beheer
+import modelpakket
 from zoneinfo import ZoneInfo
 
 CODE_DIR = Path(__file__).resolve().parent
@@ -74,16 +75,7 @@ def commit_local(directory, local, before_data, before_local, action, undo_of=No
     atomic_write(directory / 'index.html', html)
 
 
-def image_extension(raw):
-    if raw.startswith(b'\xff\xd8\xff'):
-        return '.jpg'
-    if raw.startswith(b'\x89PNG\r\n\x1a\n'):
-        return '.png'
-    if raw.startswith((b'GIF87a', b'GIF89a')):
-        return '.gif'
-    if raw[:4] == b'RIFF' and raw[8:12] == b'WEBP':
-        return '.webp'
-    raise ValueError('Gebruik JPG-, PNG-, WebP- of GIF-foto’s.')
+image_extension = modelpakket.image_extension
 
 
 def text(value, maximum=10000):
@@ -111,6 +103,59 @@ def normalize_values(values, key, *, require_identity=True):
                 raise ValueError('Prijzen moeten nul of hoger zijn.')
             result[i] = value
     return result
+
+
+class SavedWithError(Exception):
+    """Het model is duurzaam opgeslagen, maar een latere stap (pagina bijwerken) mislukte."""
+    def __init__(self, key):
+        super().__init__(key)
+        self.key = key
+
+
+def previous_request(directory, metadata):
+    """Een nieuw model met dit requestId is al opgeslagen: (nummer, in prullenbak) of None."""
+    if not isinstance(metadata, dict) or metadata.get('id') or not isinstance(metadata.get('requestId'), str) or not metadata['requestId']:
+        return None
+    local = bijwerken.load_local(directory)
+    for archived, records in ((False, local['models']), (True, local.get('archived_models', []))):
+        for record in records:
+            if record.get('requestId') == metadata['requestId']:
+                return str(record['values'][0]), archived
+    return None
+
+
+def parse_model_upload(content_type, raw):
+    if not content_type.startswith('multipart/form-data;'):
+        raise ValueError('Ongeldige upload.')
+    message = BytesParser(policy=policy.default).parsebytes(b'Content-Type: ' + content_type.encode('ascii') + b'\r\nMIME-Version: 1.0\r\n\r\n' + raw)
+    if not message.is_multipart():
+        raise ValueError('Ongeldige upload.')
+    parts = {}
+    for part in message.iter_parts():
+        name = part.get_param('name', header='content-disposition')
+        if name in parts:
+            raise ValueError('Dubbel uploadveld.')
+        parts[name] = part.get_payload(decode=True)
+    metadata = json.loads(parts.pop('metadata', b'{}').decode('utf-8'))
+    if not isinstance(metadata, dict):
+        raise ValueError('Ongeldige modelgegevens.')
+    return metadata, parts
+
+
+def preview_package(directory, raw):
+    local = bijwerken.load_local(directory)
+    data = bijwerken.merge_local(bijwerken.snapshot(directory), copy.deepcopy(local))
+    return modelpakket.read_package(raw, conditions=condition_choices(data['records']), local=local)
+
+
+def condition_choices(records):
+    # Zelfde keuzelijst als het formulier: vaste waarden plus waarden die al in de inventaris staan.
+    values = list(modelpakket.CONDITIONS)
+    for record in records:
+        value = str(record['values'][6])
+        if value != 'Onbekend' and value not in values:
+            values.append(value)
+    return values
 
 
 class DuplicateModelError(ValueError):
@@ -159,10 +204,23 @@ def save_model(directory, metadata, uploads):
         previous = next((r for r in local['models'] if r.get('requestId') == request_id), None)
         if previous:
             return str(previous['values'][0])
+    package_id = metadata.get('packageId')
+    if package_id is not None:
+        if key or not isinstance(package_id, str) or not modelpakket.UUID.fullmatch(package_id):
+            raise ValueError('Ongeldig pakket-ID; importeer het modelpakket opnieuw.')
+        found = modelpakket.find_package(local, package_id)
+        if found:
+            raise ValueError(modelpakket.already_imported_message(found))
     if not key:
         key = 'W-' + uuid.uuid4().hex[:12]
     origin = existing.get('origin', 'excel') if existing else 'local'
     values = normalize_values(metadata.get('values'), key, require_identity=origin == 'local')
+    if package_id is not None:
+        modelpakket.check_saved_values(values, condition_choices(data['records']))
+        if str(values[14]).casefold() == 'verkocht':
+            sale = metadata.get('sale')
+            if metadata.get('confirmSale') is not True or not isinstance(sale, dict) or not isinstance(sale.get('date'), str) or not sale['date'].strip():
+                raise ValueError('Bevestig de verkoop en vul zelf de verkoopdatum in.')
     note = text(metadata.get('note', ''))
     if existing:
         values[0] = existing['values'][0]
@@ -182,7 +240,7 @@ def save_model(directory, metadata, uploads):
     if not isinstance(photos, list) or len(photos) > 20:
         raise ValueError('Je kunt maximaal 20 foto’s per model bewaren.')
     allowed = set((existing or {}).get('extra', {}).get('photos', []))
-    prepared = []
+    chosen = []
     for photo in photos:
         if not isinstance(photo, dict):
             raise ValueError('Ongeldige fotolijst.')
@@ -190,13 +248,22 @@ def save_model(directory, metadata, uploads):
             path = photo['path']
             if not isinstance(path, str) or path not in allowed:
                 raise ValueError('Een bestaande foto hoort niet bij dit model.')
-            prepared.append((path, None))
+            chosen.append((path, None))
         else:
             upload = uploads.get(photo.get('upload'))
-            if not upload or len(upload) > 15 * 1024 * 1024:
+            if not upload or len(upload) > modelpakket.MAX_PHOTO:
                 raise ValueError('Een foto ontbreekt of is groter dan 15 MB.')
-            extension = image_extension(upload)
-            prepared.append(('fotos/web/' + uuid.uuid4().hex + extension, upload))
+            chosen.append((None, upload))
+    if sum(len(raw) for _, raw in chosen if raw is not None) > modelpakket.MAX_PHOTO_TOTAL:
+        raise ValueError('Je kunt per keer maximaal 75 MB aan nieuwe foto’s opslaan.')
+    prepared = []
+    for number, (path, upload) in enumerate(chosen, 1):
+        if upload is None:
+            prepared.append((path, None))
+            continue
+        # Volledige controle van de beeldgegevens; het originele bestand wordt ongewijzigd bewaard.
+        extension = modelpakket.check_image(upload, 'Foto ' + str(number))
+        prepared.append(('fotos/web/' + uuid.uuid4().hex + extension, upload))
     extra = {'photos': [p for p, _ in prepared], 'ad': ad}
     # ChatGPT URL: ontbreekt het veld in het verzoek, dan blijft de bestaande waarde behouden.
     if 'chatUrl' in metadata:
@@ -209,6 +276,11 @@ def save_model(directory, metadata, uploads):
         extra['chatUrl'] = chat_url
     if origin == 'local':
         record = {'origin': 'local', 'values': values, 'note': note, 'extra': extra, 'requestId': (existing or {}).get('requestId', request_id)}
+        # Het pakket-ID blijft bij latere bewerkingen behouden.
+        if existing and existing.get('packageId'):
+            record['packageId'] = existing['packageId']
+        elif package_id is not None:
+            record['packageId'] = package_id
         local['models'] = [r for r in local['models'] if str(r['values'][0]) != key] + [record]
     else:
         baseline = existing.get('originalValues', existing['values'])
@@ -226,22 +298,27 @@ def save_model(directory, metadata, uploads):
     sale_identity[14] = values[14]
     save_sale(local, key, sale_identity, origin, metadata)
     written = []
-    committed = False
     try:
         for path, raw in prepared:
             if raw is not None:
                 target = directory / path
                 target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(raw)
+                with open(target, 'xb') as handle:  # nooit een bestaand bestand overschrijven
+                    handle.write(raw)
                 written.append(target)
         commit_local(directory, local, data, before_local, 'Model bewerkt' if existing else 'Model toegevoegd')
-        committed = True
-    finally:
-        # Na JSON-opslag is de informatie duurzaam; herstart herbouwt eventueel de HTML.
-        durable = (directory / bijwerken.LOCAL_FILE).exists() and bijwerken.load_local(directory) == local
-        if not committed and not durable:
+    except BaseException as exc:
+        # Na JSON-opslag is de informatie duurzaam; herstart herbouwt de HTML.
+        try:
+            durable = (directory / bijwerken.LOCAL_FILE).exists() and bijwerken.load_local(directory) == local
+        except Exception:
+            durable = None  # onbekend: foto's laten staan, zodat een opgeslagen model nooit een foto verliest
+        if durable is False:
             for path in written:
                 path.unlink(missing_ok=True)
+        if durable is True and isinstance(exc, Exception):
+            raise SavedWithError(key) from exc
+        raise
     return key
 
 
@@ -632,6 +709,15 @@ class Handler(BaseHTTPRequestHandler):
                 return
             raw = self.rfile.read(length)
             with LOCK:
+                if route == '/api/models':
+                    metadata, uploads = parse_model_upload(self.headers.get('Content-Type', ''), raw)
+                    # Een herhaald verzoek na een geslaagde opslag (antwoord niet ontvangen) maakt geen tweede model.
+                    previous = previous_request(self.server.directory, metadata)
+                    if previous and previous[1]:
+                        raise ValueError('Dit model is al opgeslagen als ' + previous[0] + ' en staat nu in de prullenbak.')
+                    if previous:
+                        self.send_json(200, {'ok': True, 'id': previous[0], 'alreadySaved': True})
+                        return
                 if self.headers.get('X-Inventaris-Revision') != revision(self.server.directory):
                     self.send_json(409, {'error': 'De collectie is intussen in een ander venster gewijzigd. Vernieuw de pagina voordat je opslaat.'})
                     return
@@ -676,23 +762,22 @@ class Handler(BaseHTTPRequestHandler):
                         raise ValueError('Ongeldige afspraak.')
                     key = save_appointment(self.server.directory, metadata)
                     self.send_json(200, {'ok': True, 'id': key})
+                elif route == '/api/import/preview':
+                    try:
+                        result = preview_package(self.server.directory, raw)
+                    except modelpakket.PackageError as exc:
+                        self.send_json(422, {'error': str(exc), 'refused': True})
+                        return
+                    body, content_type = modelpakket.multipart_response(result)
+                    self.send_bytes(200, body, content_type)
                 elif route == '/api/models':
-                    content_type = self.headers.get('Content-Type', '')
-                    if not content_type.startswith('multipart/form-data;'):
-                        raise ValueError('Ongeldige upload.')
-                    message = BytesParser(policy=policy.default).parsebytes(b'Content-Type: ' + content_type.encode('ascii') + b'\r\nMIME-Version: 1.0\r\n\r\n' + raw)
-                    if not message.is_multipart():
-                        raise ValueError('Ongeldige upload.')
-                    parts = {}
-                    for part in message.iter_parts():
-                        name = part.get_param('name', header='content-disposition')
-                        if name in parts:
-                            raise ValueError('Dubbel uploadveld.')
-                        parts[name] = part.get_payload(decode=True)
-                    metadata = json.loads(parts.pop('metadata', b'{}').decode('utf-8'))
-                    if not isinstance(metadata, dict):
-                        raise ValueError('Ongeldige modelgegevens.')
-                    key = save_model(self.server.directory, metadata, parts)
+                    try:
+                        key = save_model(self.server.directory, metadata, uploads)
+                    except SavedWithError as exc:
+                        self.log_error('Na opslaan: %s', exc.__cause__)
+                        make_thumbnails(self.server.directory)
+                        self.send_json(200, {'ok': True, 'id': exc.key, 'warning': 'Het model is opgeslagen als ' + exc.key + ', maar de pagina kon niet volledig worden bijgewerkt. Vernieuw de pagina; helpt dat niet, herstart dan de app.'})
+                        return
                     make_thumbnails(self.server.directory)
                     self.send_json(200, {'ok': True, 'id': key})
                 else:

@@ -86,7 +86,7 @@ a.secondarybutton{display:inline-block;text-decoration:none;color:var(--ink)}
 [data-theme="dark"] dialog::backdrop{background:#000c}
 .dangerbutton{border:1px solid #d6b7ae;background:#fff7f3;color:#943d29;padding:10px 14px;border-radius:6px;font-size:13px}.trashrow{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}.trashrow span{overflow-wrap:anywhere}.trashrow button{flex-shrink:0}
 
-.checkpanel{border:1px solid var(--line);background:var(--paper);padding:14px 16px;border-radius:8px;margin:12px 0 20px}.checkpanel h3{margin:0 0 8px;font-size:15px}.checkpanel p{margin:4px 0}.checkpanel ul{margin:6px 0;padding-left:20px}.checkpanel input[type=checkbox]{display:inline;width:auto;margin:0 6px 0 0}.checkbutton{border:0;background:none;color:var(--muted);padding:8px 0 0;font-size:11px;text-align:left}.viewtools{flex-wrap:wrap}.backuplistrow{padding:14px 0;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px}.backuplistrow small{display:block;color:var(--muted)}.backuplistrow button{flex-shrink:0}.saleinfo{font-size:12px;color:var(--muted);margin:8px 0}
+.importpanel h4{margin:12px 0 4px;font-size:13px}.importpanel li{margin:4px 0;overflow-wrap:anywhere}.importdone{opacity:.6}.importdone>span{text-decoration:line-through}.photocaption{margin:2px 0;font-size:12px;color:var(--muted)}.checkpanel{border:1px solid var(--line);background:var(--paper);padding:14px 16px;border-radius:8px;margin:12px 0 20px}.checkpanel h3{margin:0 0 8px;font-size:15px}.checkpanel p{margin:4px 0}.checkpanel ul{margin:6px 0;padding-left:20px}.checkpanel input[type=checkbox]{display:inline;width:auto;margin:0 6px 0 0}.checkbutton{border:0;background:none;color:var(--muted);padding:8px 0 0;font-size:11px;text-align:left}.viewtools{flex-wrap:wrap}.backuplistrow{padding:14px 0;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px}.backuplistrow small{display:block;color:var(--muted)}.backuplistrow button{flex-shrink:0}.saleinfo{font-size:12px;color:var(--muted);margin:8px 0}
 @media print{#publicationSummary{display:none!important}}
 
 .bundlechoices{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:6px;margin:12px 0}.bundlechoice{display:flex;align-items:start;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);font-weight:400;color:var(--ink)}.bundlechoice input[type=checkbox]{display:inline;width:auto;margin:5px 0}.bundlechoice small{display:block;color:var(--muted)}.bundlecard,.historyevent{border:1px solid var(--line);border-radius:8px;padding:16px;margin-top:16px;overflow-wrap:anywhere}.bundlecard h3,.historyevent h3{font-size:16px;margin:0 0 6px}.bundlecard p{margin:5px 0}.bundletag{display:block;font-size:12px;color:var(--green);margin:8px 0}.historyevent time{display:block;color:var(--muted);font-size:12px}.historyevent ul{padding-left:20px}.historyevent pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 "Segoe UI",sans-serif}.historyevent summary{font-size:12px;color:var(--green)}
@@ -106,7 +106,7 @@ a.secondarybutton{display:inline-block;text-decoration:none;color:var(--ink)}
 <header><div class="headerinner"><div><div class="eyebrow">Privécollectie · Auto's</div><h1>Schaalmodellen</h1><p>De collectie in beeld. Elk model, elk detail.</p></div>
 <div class="summary"><div class="stat"><strong id="total">—</strong><span>modellen</span></div><div class="stat"><strong id="brands">—</strong><span>automerken</span></div><div class="stat"><strong id="online">—</strong><span id="onlineLabel">zoekertjes online</span></div><div class="stat"><strong id="reservedCount">—</strong><span id="reservedLabel">gereserveerd</span></div><div class="stat"><strong id="soldCount">—</strong><span id="soldLabel">verkocht</span></div></div><button id="themeToggle" type="button" class="themebutton"></button></div></header>
 <main>
-<div class="managebar"><button id="addModel" type="button" class="primarybutton">+ Model toevoegen</button><button id="toggleBulk" type="button" class="secondarybutton" aria-pressed="false">Meerdere aanpassen</button><button id="openBundles" type="button" class="secondarybutton">Verkoopbundels</button><button id="openBackups" type="button" class="secondarybutton">Back-ups</button><button id="fullExport" type="button" class="secondarybutton">Volledige export</button><button id="openTrash" type="button" class="secondarybutton">Prullenbak</button><button id="refreshExcel" type="button" class="secondarybutton" hidden>Excel opnieuw inlezen</button><p id="appStatus" role="status" aria-live="polite">Voor toevoegen en bewerken: open Start inventaris.cmd.</p></div>
+<div class="managebar"><button id="addModel" type="button" class="primarybutton">+ Model toevoegen</button><button id="importPackage" type="button" class="secondarybutton">Modelpakket importeren</button><input id="packageUpload" type="file" accept=".zip,application/zip" hidden><button id="toggleBulk" type="button" class="secondarybutton" aria-pressed="false">Meerdere aanpassen</button><button id="openBundles" type="button" class="secondarybutton">Verkoopbundels</button><button id="openBackups" type="button" class="secondarybutton">Back-ups</button><button id="fullExport" type="button" class="secondarybutton">Volledige export</button><button id="openTrash" type="button" class="secondarybutton">Prullenbak</button><button id="refreshExcel" type="button" class="secondarybutton" hidden>Excel opnieuw inlezen</button><p id="appStatus" role="status" aria-live="polite">Voor toevoegen en bewerken: open Start inventaris.cmd.</p></div>
 <div id="bulkBar" class="bulkbar" hidden><strong id="bulkCount" role="status" aria-live="polite">0 geselecteerd</strong><button id="selectResults" type="button" class="secondarybutton">Selecteer alle resultaten</button><button id="clearSelection" type="button" class="secondarybutton">Selectie wissen</button><button id="editSelection" type="button" class="primarybutton" disabled>Selectie aanpassen</button><button id="exitBulk" type="button" class="secondarybutton">Selectiemodus sluiten</button></div><div id="localWarnings" hidden role="status"></div>
 <section class="controls" aria-label="Zoeken en filteren"><div class="searchrow"><label>Zoeken in alle gegevens<input id="search" type="search" placeholder="Bijvoorbeeld Ford, Kyosho, 1:18 of artikelnummer…" autocomplete="off"></label><button id="reset" type="button">Wis filters</button></div><details class="filterdetails"><summary>Filters <span id="filterCount"></span></summary><div class="filters" id="filters"><label class="mediafilter">Foto's en zoekertjes<select id="mediaFilter"><option value="">Alle registraties</option><option value="photos">Met foto's</option><option value="ad">Met zoekertjestekst</option><option value="both">Met foto's en zoekertjestekst</option><option value="none">Zonder foto’s of tekst</option></select></label><label class="mediafilter">Publicatiecontrole<select id="qualityFilter"><option value="">Alle modellen</option><option value="ready">Klaar voor publicatie</option><option value="issues">Nog aan te vullen</option><option value="photos">Foto’s ontbreken</option><option value="ad">Tekst ontbreekt</option><option value="price">Prijs ontbreekt</option><option value="price_mismatch">Afwijkende prijs in tekst</option><option value="duplicates">Mogelijk dubbel</option></select></label></div><div class="pricefilter"><label>Prijs zonder doos vanaf (€)<input id="priceMin" type="number" min="0" step="any" inputmode="decimal" placeholder="bv. 20"></label><label>tot en met (€)<input id="priceMax" type="number" min="0" step="any" inputmode="decimal" placeholder="bv. 50"></label></div></details></section>
 <div class="tablebar"><div class="resultgroup"><h2>De collectie</h2><strong id="result" role="status" aria-live="polite"></strong></div><div class="viewtools"><label>Kaartprijs<select id="cardPrice"><option value="auto">Automatisch (met doos eerst)</option><option value="11">Zonder doos</option><option value="12">Met doos</option><option value="13">Met doos, als nieuw</option></select></label><label>Sorteren op<select id="sortSelect" aria-label="Sorteren op"></select></label><button id="exportCsv" type="button" class="secondarybutton" title="Exporteer de getoonde modellen (zoeken, filters en sortering) als CSV">Exporteer CSV</button><div class="viewtoggle" role="group" aria-label="Weergave"><button id="cardsViewButton" type="button" aria-pressed="true" aria-controls="cards">Foto-overzicht</button><button id="tableViewButton" type="button" aria-pressed="false" aria-controls="tableView">Tabel</button><button id="locationsViewButton" type="button" aria-pressed="false" aria-controls="locationView">Per locatie</button><button id="calendarViewButton" type="button" aria-pressed="false" aria-controls="calendarView">Kalender</button></div></div></div>
@@ -123,8 +123,8 @@ a.secondarybutton{display:inline-block;text-decoration:none;color:var(--ink)}
 <img id="fullPhoto" alt="">
 </dialog>
 <dialog id="editDialog" aria-labelledby="editTitle"><div class="dialogheader"><h2 id="editTitle">Model toevoegen</h2><button type="button" id="closeEdit">Annuleren ×</button></div><form id="modelForm" class="dialogbody">
-<p id="editHint" class="formhint"></p><div id="duplicateWarning" class="checkpanel" hidden><p id="duplicateMessage"></p><label><input id="duplicateConfirm" type="checkbox"> Dit is een ander exemplaar; toch opslaan</label></div><div id="modelFields" class="formgrid"></div>
-<div id="editSale" class="formgrid widefield" hidden><label>Werkelijke verkoopprijs (€)<input id="editSalePrice" type="number" min="0" step="0.01" placeholder="Onbekend"></label><label>Verkoopdatum<input id="editSaleDate" type="date"></label></div><label class="widefield">Opmerking<textarea id="modelNote" rows="2" maxlength="10000"></textarea></label>
+<p id="editHint" class="formhint"></p><div id="duplicateWarning" class="checkpanel" hidden><p id="duplicateMessage"></p><label><input id="duplicateConfirm" type="checkbox"> Dit is een ander exemplaar; toch opslaan</label></div><div id="importPanel" class="checkpanel importpanel" hidden></div><div id="modelFields" class="formgrid"></div>
+<div id="editSale" class="formgrid widefield" hidden><label>Werkelijke verkoopprijs (€)<input id="editSalePrice" type="number" min="0" step="0.01" placeholder="Onbekend"></label><label>Verkoopdatum<input id="editSaleDate" type="date"></label></div><div id="importSale" class="checkpanel widefield" hidden><p id="importSaleText"></p><label><input id="importSaleConfirm" type="checkbox"> Ik bevestig deze verkoop</label></div><label class="widefield">Opmerking<textarea id="modelNote" rows="2" maxlength="10000"></textarea></label>
 <label class="widefield">ChatGPT URL<input id="modelChatUrl" type="url" maxlength="2000" placeholder="https://chatgpt.com/c/…" autocomplete="off"></label>
 <h3>Foto’s</h3><p class="formhint">De eerste foto wordt in het overzicht getoond. Verplaats foto’s met de pijltjes. Maximaal 20 foto’s, 15 MB per foto.</p>
 <div id="photoDropZone" class="photodropzone" tabindex="0" role="group" aria-label="Foto’s toevoegen" aria-describedby="photoHint"><strong>Sleep je foto’s hierheen</strong><p id="photoHint">Of plak een gekopieerde afbeelding met Ctrl+V terwijl dit formulier openstaat.</p><button id="choosePhotoFiles" type="button" class="secondarybutton">Foto’s kiezen…</button><input id="photoUpload" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden><p class="formhint">JPG, PNG, WebP of GIF · maximaal 20 foto’s · 15 MB per foto · 75 MB aan nieuwe foto’s per model</p></div>
@@ -561,7 +561,7 @@ function renderPhotoPreview(){
  const pane=document.getElementById('photoPreview'),index=photoItems.indexOf(previewPhotoItem),img=document.getElementById('photoPreviewImage');pane.hidden=index<0;
  if(index<0){img.removeAttribute('src');img.alt='';return;}
  img.src=previewPhotoItem.path||previewPhotoItem.preview;img.alt=previewPhotoItem.file?.name||'Foto '+(index+1);
- document.getElementById('photoPreviewCaption').textContent=(index===0?'Hoofdfoto · ':'')+'Foto '+(index+1)+' van '+photoItems.length+(previewPhotoItem.file?.name?' · '+previewPhotoItem.file.name:'');
+ document.getElementById('photoPreviewCaption').textContent=(index===0?'Hoofdfoto · ':'')+'Foto '+(index+1)+' van '+photoItems.length+(previewPhotoItem.file?.name?' · '+previewPhotoItem.file.name:'')+(previewPhotoItem.caption?' · '+previewPhotoItem.caption+' (niet opgeslagen)':'');
  document.getElementById('previousPhoto').disabled=index===0;document.getElementById('nextPhoto').disabled=index===photoItems.length-1;document.getElementById('previewAsMain').disabled=index===0;
 }
 function showPhotoPreview(item){previewPhotoItem=item;renderPhotoQueue();document.getElementById('photoPreview').scrollIntoView({block:'nearest'});}
@@ -569,7 +569,7 @@ function renderPhotoQueue(){
  const queue=document.getElementById('photoQueue');queue.replaceChildren();
  photoItems.forEach((item,index)=>{const card=document.createElement('div');card.className='queuedphoto'+(item===previewPhotoItem?' selectedphoto':'');const img=document.createElement('img');img.src=item.path||item.preview;img.alt='Foto '+(index+1);const preview=document.createElement('button');preview.type='button';preview.className='photopreviewbutton';preview.setAttribute('aria-label','Vergroot foto '+(index+1));preview.addEventListener('click',()=>showPhotoPreview(item));preview.append(img);const label=document.createElement('p');label.textContent=(index===0?'Hoofdfoto · ':'')+(item.file?.name||'Foto '+(index+1));const tools=document.createElement('div');tools.className='phototools';
  for(const [caption,delta] of [['←',-1],['→',1],['Verwijder',0]]){const button=document.createElement('button');button.type='button';button.textContent=caption;button.setAttribute('aria-label',delta===0?'Verwijder foto '+(index+1):'Verplaats foto '+(index+1)+(delta===-1?' naar voren':' naar achteren'));button.disabled=delta!==0&&(index+delta<0||index+delta>=photoItems.length);button.addEventListener('click',()=>{if(document.getElementById('saveModel').disabled)return;if(delta===0){photoItems.splice(index,1);if(previewPhotoItem===item)previewPhotoItem=photoItems[Math.min(index,photoItems.length-1)]||null;if(item.preview)URL.revokeObjectURL(item.preview);}else [photoItems[index],photoItems[index+delta]]=[photoItems[index+delta],photoItems[index]];renderPhotoQueue();});tools.append(button);}
- card.append(preview,label,tools);queue.append(card);});renderPhotoPreview();
+ card.append(preview,label);if(item.caption){const caption=document.createElement('p');caption.className='photocaption';caption.textContent='Omschrijving (niet opgeslagen): '+item.caption;card.append(caption);}card.append(tools);queue.append(card);});renderPhotoPreview();
 }
 function supportedPhoto(file){const type=(file.type||'').toLowerCase();return ['image/jpeg','image/png','image/webp','image/gif'].includes(type)||(!type||type==='application/octet-stream')&&/\.(jpe?g|png|webp|gif)$/i.test(file.name||'');}
 function addPhotoFiles(files){
@@ -582,7 +582,7 @@ function addPhotoFiles(files){
 }
 function startEdit(record=null){
  if(!requireApp())return;
- editingRecord=record;requestId=crypto.randomUUID();modelForm.reset();clearPhotoItems();
+ editingRecord=record;requestId=crypto.randomUUID();modelForm.reset();clearPhotoItems();importState=null;document.getElementById('importPanel').hidden=true;document.getElementById('importSale').hidden=true;
  const excel=record&&record.origin!=='local';
  document.getElementById('editTitle').textContent=record?'Model bewerken':'Model toevoegen';
  document.getElementById('editHint').textContent=excel?'Je kunt alle gegevens, foto’s en tekst aanpassen. Wijzigingen via de pagina blijven behouden bij het opnieuw inlezen van Excel. Excel zelf blijft ongewijzigd.':'Vul minstens automerk en model in. Het modelnummer wordt automatisch toegekend. Deze registratie blijft bewaard wanneer je Excel opnieuw inleest.';
@@ -601,7 +601,7 @@ document.getElementById('addModel').addEventListener('click',()=>startEdit());
 document.getElementById('editModel').addEventListener('click',()=>startEdit(activeRecord));
 document.getElementById('closeEdit').addEventListener('click',()=>{if(!document.getElementById('saveModel').disabled)editDialog.close();});
 editDialog.addEventListener('cancel',event=>{if(document.getElementById('saveModel').disabled)event.preventDefault();});
-editDialog.addEventListener('close',clearPhotoItems);
+editDialog.addEventListener('close',()=>{clearPhotoItems();importState=null;});
 document.getElementById('choosePhotoFiles').addEventListener('click',()=>document.getElementById('photoUpload').click());
 document.getElementById('photoUpload').addEventListener('change',event=>{addPhotoFiles(event.target.files);event.target.value='';});
 const photoDropZone=document.getElementById('photoDropZone');
@@ -627,14 +627,82 @@ async function appPost(path,body){
 modelForm.addEventListener('submit',async event=>{
  event.preventDefault();if(!requireApp()||document.getElementById('saveModel').disabled)return;
  if(checkDuplicates().length&&!document.getElementById('duplicateConfirm').checked){document.getElementById('saveStatus').textContent='Controleer het mogelijke dubbele model en bevestig als dit een ander exemplaar is.';return;}
+ if(importState&&!importReady())return;
  const button=document.getElementById('saveModel'),status=document.getElementById('saveStatus');button.disabled=true;document.getElementById('closeEdit').disabled=true;status.className='';status.textContent='Model en foto’s opslaan…';
  // Vergrendel de invoer tijdens uploaden zodat wijzigingen niet verloren gaan.
  const controls=[...modelForm.querySelectorAll('input,select,textarea,button')];const disabledBefore=controls.map(control=>control.disabled);controls.forEach(control=>control.disabled=true);
  try{const body=new FormData();const photos=photoItems.map((item,index)=>{if(item.path)return {path:item.path};const name='photo_'+index;body.append(name,item.file);return {upload:name};});
- const metadata={id:editingRecord?String(editingRecord.values[0]):'',requestId,identity:editingRecord?.values.slice(1,6),values:['',...modelInputs.map(input=>input.value)],note:document.getElementById('modelNote').value,chatUrl:document.getElementById('modelChatUrl').value.trim(),ad:document.getElementById('modelAd').value,photos,confirmDuplicate:document.getElementById('duplicateConfirm').checked,...(fold(modelInputs[13].value)==='verkocht'&&!editingRecord?.bundle?{sale:{price:document.getElementById('editSalePrice').value,date:document.getElementById('editSaleDate').value}}:{})};body.append('metadata',JSON.stringify(metadata));
- await appPost('/api/models',body);status.textContent='Opgeslagen. De collectie wordt vernieuwd…';location.reload();}
+ const metadata={id:editingRecord?String(editingRecord.values[0]):'',requestId,identity:editingRecord?.values.slice(1,6),values:['',...modelInputs.map(input=>input.value)],note:document.getElementById('modelNote').value,chatUrl:document.getElementById('modelChatUrl').value.trim(),ad:document.getElementById('modelAd').value,photos,confirmDuplicate:document.getElementById('duplicateConfirm').checked,...(importState?{packageId:importState.packageId,confirmSale:document.getElementById('importSaleConfirm').checked}:{}),...(fold(modelInputs[13].value)==='verkocht'&&!editingRecord?.bundle?{sale:{price:document.getElementById('editSalePrice').value,date:document.getElementById('editSaleDate').value}}:{})};body.append('metadata',JSON.stringify(metadata));
+ const result=await appPost('/api/models',body);if(result.warning){status.textContent=result.warning;status.className='formerror';setTimeout(()=>location.reload(),6000);return;}status.textContent=result.alreadySaved?'Dit model was al opgeslagen als '+result.id+'. De collectie wordt vernieuwd…':'Opgeslagen. De collectie wordt vernieuwd…';location.reload();}
  catch(error){if(error.duplicates){showDuplicateMatches(error.duplicates);document.getElementById('duplicateConfirm').checked=false;}status.textContent=error.message;status.className='formerror';controls.forEach((control,index)=>control.disabled=disabledBefore[index]);button.disabled=false;document.getElementById('closeEdit').disabled=false;}
 });
+// Modelpakket importeren: de server leest en controleert de ZIP zonder iets op te slaan;
+// gegevens en foto's komen in het gewone formulier. Pas Model opslaan registreert het model.
+let importState=null;
+const packageUpload=document.getElementById('packageUpload');
+document.getElementById('importPackage').addEventListener('click',()=>{if(requireApp())packageUpload.click();});
+packageUpload.addEventListener('change',event=>{const file=event.target.files[0];event.target.value='';if(file)readPackage(file);});
+async function readPackage(file){
+ const status=document.getElementById('appStatus'),button=document.getElementById('importPackage');status.className='';
+ if(file.size>80*1024*1024){status.textContent='Modelpakket niet geïmporteerd: het pakket is groter dan 80 MB.';status.className='formerror';return;}
+ button.disabled=true;status.textContent='Modelpakket lezen en controleren…';
+ try{
+  const response=await fetch('/api/import/preview',{method:'POST',headers:{'X-Inventaris-Token':appConfig.token,'X-Inventaris-Revision':appConfig.revision,'Content-Type':'application/zip'},body:file});
+  if(!response.ok){let message='Het pakket kon niet worden gelezen.';try{message=(await response.json()).error||message;}catch{}throw Error(message);}
+  const form=await response.formData();const result=JSON.parse(form.get('result'));
+  const photos=result.photos.map(photo=>({...photo,file:photo.part?form.get(photo.part):null}));
+  status.textContent='';startImport(result,photos);
+ }catch(error){status.textContent='Modelpakket niet geïmporteerd: '+error.message;status.className='formerror';}
+ finally{button.disabled=false;}
+}
+function importField(target){const id={note:'modelNote',chatUrl:'modelChatUrl',ad:'modelAd'}[target];return id?document.getElementById(id):modelInputs[Number(target)-1];}
+function startImport(result,photos){
+ startEdit();if(!editDialog.open)return;
+ document.getElementById('editTitle').textContent='Modelpakket importeren';
+ document.getElementById('editHint').textContent='Controleer en corrigeer de gegevens en foto’s. Het model wordt pas geregistreerd wanneer je op Model opslaan klikt; annuleren slaat niets op. Het modelnummer wordt automatisch toegekend.';
+ modelInputs.forEach((input,offset)=>{const value=result.fields[String(offset+1)]??'';if(input.tagName==='SELECT')fillChoices(input,offset+1,value);input.value=value;});
+ for(const target of ['note','chatUrl','ad'])importField(target).value=result.fields[target]??'';
+ document.getElementById('editSaleDate').value='';document.getElementById('editSalePrice').value='';
+ photoItems=photos.filter(photo=>photo.file).map(photo=>({file:photo.file,preview:URL.createObjectURL(photo.file),caption:photo.omschrijving||''}));previewPhotoItem=photoItems[0]||null;renderPhotoQueue();
+ photoMessage(photoItems.length?photoItems.length+' foto'+(photoItems.length===1?'':'’s')+' uit het pakket, in de volgorde van het pakket. Nog niet opgeslagen.':'Het pakket bevat geen bruikbare foto’s.');
+ importState={packageId:result.packageId,warnings:result.warnings,exportWarnings:result.exportWarnings,issues:[...result.fieldErrors.map(item=>({...item,type:'field'})),...result.photos.filter(photo=>photo.error).map(photo=>({type:'photo',label:photo.bestand,reason:photo.error}))]};
+ buildImportPanel();toggleSaleFields();checkDuplicates();
+}
+function buildImportPanel(){
+ const panel=document.getElementById('importPanel');panel.replaceChildren();panel.hidden=false;
+ const add=(tag,text,parent=panel)=>{const element=document.createElement(tag);if(text!=null)element.textContent=text;parent.append(element);return element;};
+ add('h3','Gegevens uit het modelpakket');
+ add('p','Pakket-ID '+importState.packageId+'. De app controleert alleen de inhoud van het pakket, niet of alle foto’s uit de chat erin zitten. Omschrijvingen bij foto’s worden alleen hier getoond en niet opgeslagen.');
+ const summary=add('p');summary.id='importSummary';summary.setAttribute('role','status');
+ if(importState.issues.length){add('h4','Op te lossen vóór opslaan');const list=add('ul');
+  for(const item of importState.issues){const li=add('li',null,list);add('span',item.type==='photo'?item.reason:item.label+' – opgegeven: '+item.original+'. '+item.reason,li);
+   if(item.type==='photo'||item.kind==='invalid'){li.append(document.createElement('br'));const label=add('label',null,li),box=document.createElement('input');box.type='checkbox';label.append(box,item.type==='photo'?'Bewust overslaan: deze foto wordt niet geïmporteerd':'Laat dit veld onbekend');box.addEventListener('change',()=>{item.confirmed=box.checked;updateImportPanel();});}
+   else{li.append(document.createElement('br'));item.counter=add('small',null,li);}
+   item.element=li;}}
+ for(const [title,items] of [['Meldingen van de importeur',importState.warnings],['Meldingen uit de export',importState.exportWarnings]])if(items.length){add('h4',title);const list=add('ul');for(const text of items)add('li',text,list);}
+ updateImportPanel();
+}
+function importOpen(item){
+ if(item.type==='photo')return !item.confirmed;
+ const value=importField(item.field).value.trim();
+ return item.kind==='tooLong'?value.length>item.maximum:!item.confirmed&&!value;
+}
+function updateImportPanel(){
+ if(!importState)return [];
+ const open=importState.issues.filter(importOpen);
+ for(const item of importState.issues){item.element.classList.toggle('importdone',!importOpen(item));if(item.counter)item.counter.textContent='Nu '+importField(item.field).value.trim().length+' van maximaal '+item.maximum+' tekens.';}
+ const summary=document.getElementById('importSummary');summary.textContent=open.length?open.length+' punt'+(open.length===1?'':'en')+' nog op te lossen. Tot dan kan het model niet worden opgeslagen.':'Er zijn geen blokkerende punten (meer).';summary.className=open.length?'formerror':'formhint';
+ const sold=fold(modelInputs[13].value)==='verkocht',place=modelInputs[8].value.trim();document.getElementById('importSale').hidden=!sold;
+ if(sold)document.getElementById('importSaleText').textContent='Status Verkocht: bij opslaan wordt een verkoop geregistreerd'+(place?' en wordt de locatie ('+place+') gewist':'')+'. Vul de verkoopdatum zelf in. Laat je de verkoopprijs leeg, dan blijft die onbekend; er wordt geen vraagprijs overgenomen.';
+ return open;
+}
+function importReady(){
+ const status=document.getElementById('saveStatus');status.className='formerror';
+ if(updateImportPanel().length){status.textContent='Los eerst de punten onder “Gegevens uit het modelpakket” op.';document.getElementById('importPanel').scrollIntoView({block:'nearest'});return false;}
+ if(fold(modelInputs[13].value)==='verkocht'&&(!document.getElementById('editSaleDate').value||!document.getElementById('importSaleConfirm').checked)){status.textContent='Vul de verkoopdatum zelf in en bevestig de verkoop, of kies een andere status.';document.getElementById('importSale').scrollIntoView({block:'nearest'});return false;}
+ status.textContent='';status.className='';return true;
+}
+modelForm.addEventListener('input',updateImportPanel);modelForm.addEventListener('change',updateImportPanel);
 document.getElementById('refreshExcel').addEventListener('click',async()=>{
  if(!requireApp())return;const button=document.getElementById('refreshExcel'),status=document.getElementById('appStatus');button.disabled=true;status.textContent='Excel opnieuw inlezen…';
  try{await appPost('/api/refresh',null);location.reload();}catch(error){status.textContent=error.message;button.disabled=false;}
