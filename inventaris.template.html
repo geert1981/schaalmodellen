@@ -125,7 +125,7 @@ a.secondarybutton{display:inline-block;text-decoration:none;color:var(--ink)}
 <dialog id="editDialog" aria-labelledby="editTitle"><div class="dialogheader"><h2 id="editTitle">Model toevoegen</h2><button type="button" id="closeEdit">Annuleren ×</button></div><form id="modelForm" class="dialogbody">
 <p id="editHint" class="formhint"></p><div id="duplicateWarning" class="checkpanel" hidden><p id="duplicateMessage"></p><label><input id="duplicateConfirm" type="checkbox"> Dit is een ander exemplaar; toch opslaan</label></div><div id="importPanel" class="checkpanel importpanel" hidden></div><div id="modelFields" class="formgrid"></div>
 <div id="editSale" class="formgrid widefield" hidden><label>Werkelijke verkoopprijs (€)<input id="editSalePrice" type="number" min="0" step="0.01" placeholder="Onbekend"></label><label>Verkoopdatum<input id="editSaleDate" type="date"></label></div><div id="importSale" class="checkpanel widefield" hidden><p id="importSaleText"></p><label><input id="importSaleConfirm" type="checkbox"> Ik bevestig deze verkoop</label></div><label class="widefield">Opmerking<textarea id="modelNote" rows="2" maxlength="10000"></textarea></label>
-<label class="widefield">ChatGPT URL<input id="modelChatUrl" type="url" maxlength="2000" placeholder="https://chatgpt.com/c/…" autocomplete="off"></label>
+<label class="widefield">ChatGPT URL *<input id="modelChatUrl" type="url" maxlength="2000" placeholder="https://chatgpt.com/c/…" autocomplete="off"></label>
 <h3>Foto’s</h3><p class="formhint">De eerste foto wordt in het overzicht getoond. Verplaats foto’s met de pijltjes. Maximaal 20 foto’s, 15 MB per foto.</p>
 <div id="photoDropZone" class="photodropzone" tabindex="0" role="group" aria-label="Foto’s toevoegen" aria-describedby="photoHint"><strong>Sleep je foto’s hierheen</strong><p id="photoHint">Of plak een gekopieerde afbeelding met Ctrl+V terwijl dit formulier openstaat.</p><button id="choosePhotoFiles" type="button" class="secondarybutton">Foto’s kiezen…</button><input id="photoUpload" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden><p class="formhint">JPG, PNG, WebP of GIF · maximaal 20 foto’s · 15 MB per foto · 75 MB aan nieuwe foto’s per model</p></div>
 <p id="photoStatus" class="formhint" role="status" aria-live="polite"></p>
@@ -546,7 +546,7 @@ function fillChoices(select,index,current=''){
 }
 data.headers.slice(1).forEach((name,offset)=>{const index=offset+1,label=document.createElement('label');
  if(choiceFields[index]){const select=document.createElement('select');select.id='modelField'+index;fillChoices(select,index);label.textContent=name;label.append(select);document.getElementById('modelFields').append(label);modelInputs.push(select);return;}
- const input=document.createElement('input');label.textContent=name+(index===1||index===2?' *':'');input.id='modelField'+index;input.required=index===1||index===2;input.maxLength=10000;if(index>=11&&index<=13){input.type='number';input.min='0';input.step='0.01';}else input.type='text';label.append(input);document.getElementById('modelFields').append(label);modelInputs.push(input);});
+ const input=document.createElement('input');label.textContent=name+(index===1||index===2||index===9?' *':'');input.id='modelField'+index;input.required=index===1||index===2;input.maxLength=10000;if(index>=11&&index<=13){input.type='number';input.min='0';input.step='0.01';}else input.type='text';label.append(input);document.getElementById('modelFields').append(label);modelInputs.push(input);});
 async function connectApp(){
  if(location.protocol!=='https:' && !(location.protocol==='http:' && location.hostname==='127.0.0.1'))return;
  try{const response=await fetch('/api/config');if(!response.ok)throw Error();appConfig=await response.json();if(appConfig.version!==4){appConfig=null;document.getElementById('appStatus').textContent='Herstart de app via Start inventaris.cmd om de nieuwe functies te gebruiken.';return;}if(data.localRevision&&data.localRevision!==appConfig.revision){location.reload();return;}document.getElementById('appStatus').textContent='Lokaal opslaan actief · Excel en paginamodellen samen in één collectie.';render();}
@@ -585,7 +585,7 @@ function startEdit(record=null){
  editingRecord=record;requestId=crypto.randomUUID();modelForm.reset();clearPhotoItems();importState=null;document.getElementById('importPanel').hidden=true;document.getElementById('importSale').hidden=true;
  const excel=record&&record.origin!=='local';
  document.getElementById('editTitle').textContent=record?'Model bewerken':'Model toevoegen';
- document.getElementById('editHint').textContent=excel?'Je kunt alle gegevens, foto’s en tekst aanpassen. Wijzigingen via de pagina blijven behouden bij het opnieuw inlezen van Excel. Excel zelf blijft ongewijzigd.':'Vul minstens automerk en model in. Het modelnummer wordt automatisch toegekend. Deze registratie blijft bewaard wanneer je Excel opnieuw inleest.';
+ document.getElementById('editHint').textContent=excel?'Je kunt alle gegevens, foto’s en tekst aanpassen. Wijzigingen via de pagina blijven behouden bij het opnieuw inlezen van Excel. Excel zelf blijft ongewijzigd.':'Vul minstens automerk, model, locatie en ChatGPT URL in. Het modelnummer wordt automatisch toegekend. Deze registratie blijft bewaard wanneer je Excel opnieuw inleest.';
  modelInputs.forEach((input,offset)=>{const value=record?.values[offset+1];if(input.tagName==='SELECT')fillChoices(input,offset+1,value??'');input.value=value==null||isUnknown(value)?'':value;input.disabled=!!record?.bundle&&offset===13;input.required=!excel&&(offset===0||offset===1);});
  if(!record)modelInputs[6].value='1:18';
  document.getElementById('modelNote').value=record?.note||'';document.getElementById('modelNote').disabled=false;
@@ -627,6 +627,7 @@ async function appPost(path,body){
 modelForm.addEventListener('submit',async event=>{
  event.preventDefault();if(!requireApp()||document.getElementById('saveModel').disabled)return;
  if(checkDuplicates().length&&!document.getElementById('duplicateConfirm').checked){document.getElementById('saveStatus').textContent='Controleer het mogelijke dubbele model en bevestig als dit een ander exemplaar is.';return;}
+ if(!requiredFilled())return;
  if(importState&&!importReady())return;
  const button=document.getElementById('saveModel'),status=document.getElementById('saveStatus');button.disabled=true;document.getElementById('closeEdit').disabled=true;status.className='';status.textContent='Model en foto’s opslaan…';
  // Vergrendel de invoer tijdens uploaden zodat wijzigingen niet verloren gaan.
@@ -695,6 +696,12 @@ function updateImportPanel(){
  const sold=fold(modelInputs[13].value)==='verkocht',place=modelInputs[8].value.trim();document.getElementById('importSale').hidden=!sold;
  if(sold)document.getElementById('importSaleText').textContent='Status Verkocht: bij opslaan wordt een verkoop geregistreerd'+(place?' en wordt de locatie ('+place+') gewist':'')+'. Vul de verkoopdatum zelf in. Laat je de verkoopprijs leeg, dan blijft die onbekend; er wordt geen vraagprijs overgenomen.';
  return open;
+}
+// ChatGPT URL en locatie zijn verplicht; een verkocht model heeft geen locatie meer.
+function requiredFilled(){
+ const missing=[];if(!document.getElementById('modelChatUrl').value.trim())missing.push(['ChatGPT URL',document.getElementById('modelChatUrl')]);
+ if(!modelInputs[8].value.trim()&&fold(modelInputs[13].value)!=='verkocht')missing.push(['Locatie',modelInputs[8]]);
+ if(!missing.length)return true;const status=document.getElementById('saveStatus');status.textContent='Vul nog in: '+missing.map(item=>item[0]).join(' en ')+'.';status.className='formerror';missing[0][1].focus();return false;
 }
 function importReady(){
  const status=document.getElementById('saveStatus');status.className='formerror';

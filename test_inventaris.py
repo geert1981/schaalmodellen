@@ -173,6 +173,7 @@ class InventoryTests(unittest.TestCase):
     def test_chat_url_saved_validated_and_kept(self):
         record = b.snapshot(self.directory)['records'][0]
         metadata = {'id': '1', 'identity': record['values'][1:6], 'values': [str(v) for v in record['values']], 'note': '', 'photos': [], 'ad': '', 'chatUrl': 'https://chatgpt.com/c/abc-123'}
+        metadata['values'][9] = '5'
         self.assertEqual(self.post(metadata, {})[0], 200)
         self.assertEqual(self.post({**metadata, 'chatUrl': 'javascript:alert(1)'}, {})[0], 400)
         # Een statuswijziging zonder chatUrl-veld behoudt de URL.
@@ -185,9 +186,16 @@ class InventoryTests(unittest.TestCase):
         record = b.snapshot(self.directory)['records'][0]
         self.assertEqual(record['extra']['chatUrl'], 'https://chatgpt.com/c/abc-123')
         self.assertEqual(record['values'][14], 'Online')
-        # Leegmaken verwijdert de URL.
-        self.assertEqual(self.post({**metadata, 'identity': record['values'][1:6], 'chatUrl': ''}, {})[0], 200)
-        self.assertNotIn('chatUrl', b.snapshot(self.directory)['records'][0]['extra'])
+        # Via het formulier zijn ChatGPT URL en locatie verplicht (behalve de locatie van een verkocht model).
+        status, response = self.post({**metadata, 'identity': record['values'][1:6], 'chatUrl': '  '}, {})
+        self.assertEqual((status, response['error']), (400, 'Vul de ChatGPT URL in.'))
+        no_location = {**metadata, 'identity': record['values'][1:6], 'values': metadata['values'][:]}
+        no_location['values'][9] = ''
+        status, response = self.post(no_location, {})
+        self.assertEqual((status, response['error']), (400, 'Vul de locatie in.'))
+        self.assertEqual(b.snapshot(self.directory)['records'][0]['extra']['chatUrl'], 'https://chatgpt.com/c/abc-123')
+        no_location['values'][14] = 'Verkocht'
+        self.assertEqual(self.post({**no_location, 'sale': {'price': '', 'date': '2026-12-01'}}, {})[0], 200)
 
     def test_edit_excel_fields_preserves_other_excel_updates(self):
         before = hashlib.sha256(self.source.read_bytes()).hexdigest()

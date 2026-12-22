@@ -142,6 +142,8 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(result['fields']['11'], '')  # null wordt geen 0
         self.assertEqual(result['fields']['12'], '0')
         metadata, uploads = self.form_metadata(result, parts)
+        metadata['chatUrl'] = 'https://chatgpt.com/c/ingevuld'
+        metadata['values'][9] = '7'
         status, response = self.post(metadata, uploads)
         self.assertEqual(status, 200, response)
         values = self.model(response['id'])['values']
@@ -410,6 +412,11 @@ class PackageTests(unittest.TestCase):
         self.assertEqual((result['fieldErrors'], result['warnings']), ([], []))
         self.assertTrue(all('part' in p for p in result['photos']))
         metadata, uploads = self.form_metadata(result, parts)
+        # Het voorbeeld heeft geen ChatGPT URL en geen locatie: die zijn verplicht vóór opslaan.
+        self.assertEqual(self.post(metadata, uploads)[1]['error'], 'Vul de ChatGPT URL in.')
+        metadata['chatUrl'] = 'https://chatgpt.com/c/voorbeeld'
+        self.assertEqual(self.post(metadata, uploads)[1]['error'], 'Vul de locatie in.')
+        metadata['values'][9] = '7'
         status, response = self.post(metadata, uploads)
         self.assertEqual(status, 200, response)
         self.assertEqual(self.model(response['id'])['values'][5], '00123')

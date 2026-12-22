@@ -230,6 +230,13 @@ def save_model(directory, metadata, uploads):
                 values[index] = existing['values'][index]
         if existing.get('bundle') and (values[14] != existing['values'][14] or 'sale' in metadata):
             raise ValueError('Beheer status en verkoopgegevens van dit model via de verkoopbundel.')
+    # Via het formulier (herkenbaar aan het veld chatUrl) zijn ChatGPT URL en locatie verplicht.
+    # Een verkocht model heeft geen locatie meer; die wordt hieronder gewist.
+    if 'chatUrl' in metadata:
+        if not isinstance(metadata['chatUrl'], str) or not metadata['chatUrl'].strip():
+            raise ValueError('Vul de ChatGPT URL in.')
+        if values[9] == 'Onbekend' and str(values[14]).casefold() != 'verkocht':
+            raise ValueError('Vul de locatie in.')
     if str(values[14]).casefold() == 'verkocht':
         values[9] = 'Onbekend'
     matches = collectie.duplicates(data['records'], values, key)

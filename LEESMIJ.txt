@@ -74,7 +74,8 @@ wordt in de browser onthouden; zonder keuze volgt de pagina de Windows-instellin
 MODELLEN TOEVOEGEN VIA DE PAGINA
 1. Start de app met Start inventaris.cmd.
 2. Klik op + Model toevoegen.
-3. Vul minstens automerk en model in. De andere gegevens zijn optioneel.
+3. Vul minstens automerk, model, locatie en ChatGPT URL in (de locatie mag
+   alleen leeg blijven bij status Verkocht). De andere gegevens zijn optioneel.
 4. Kies foto's en plak de volledige tekst voor het zoekertje.
 5. Zet de gewenste hoofdfoto vooraan met de pijltjes en klik Model opslaan.
 Een nieuw model krijgt automatisch een nummer dat begint met W-.

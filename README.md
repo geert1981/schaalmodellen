@@ -194,7 +194,7 @@ De hele selectie wordt vooraf gecontroleerd. Bij een ongeldig of gewijzigd model
 ### Toevoegen
 1. Start de app met `Start inventaris.cmd`.
 2. Klik op **+ Model toevoegen**.
-3. Vul minstens **automerk** en **model** in. De rest is optioneel. *Conditie* en *Status zoekertje* kies je uit een keuzelijst.
+3. Vul minstens **automerk**, **model**, **locatie** en **ChatGPT URL** in. De locatie mag alleen leeg blijven als de status *Verkocht* is. De rest is optioneel. *Conditie* en *Status zoekertje* kies je uit een keuzelijst.
 4. Kies foto's, sleep ze in het formulier of plak een gekopieerde afbeelding met **Ctrl+V**. Plak de zoekertjestekst in het tekstveld.
 5. Zet de hoofdfoto vooraan met de pijltjes en klik **Model opslaan**.
 
