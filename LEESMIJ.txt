@@ -93,8 +93,8 @@ EXCEL EN PAGINA NAAST ELKAAR
 Je kunt Excel-modellen zowel in Excel als via de pagina bijwerken.
 Per veld hebben aanpassingen via de pagina voorrang. Andere velden worden
 bij het opnieuw inlezen bijgewerkt vanuit Excel.
-Na Excel-wijzigingen: opslaan, Excel sluiten en Excel opnieuw inlezen klikken.
-Bijwerken.cmd blijft ook bruikbaar. Beide manieren behouden de paginamodellen.
+Na Excel-wijzigingen: opslaan, Excel sluiten en dubbelklikken op Bijwerken.cmd.
+Dat behoudt de paginamodellen.
 Starten van de app gebruikt de laatst ingelezen Excel-gegevens; het leest
 Excel pas opnieuw wanneer je daarvoor kiest.
 

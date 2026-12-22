@@ -278,13 +278,13 @@ Je kunt modellen uit Excel zowel in Excel als via de pagina bijwerken.
 
 - **Per veld gaan aanpassingen via de pagina voor.** De andere velden worden bij het opnieuw inlezen uit Excel bijgewerkt.
 - De pagina schrijft **niets** terug naar Excel. Paginamodellen, aanpassingen en de prullenbak staan in `lokale_modellen.json`. Nieuwe foto's komen in `data/fotos/web`, in de gekozen volgorde.
-- Bij het starten gebruikt de app de laatst ingelezen Excel-gegevens. Excel wordt pas opnieuw gelezen als je daarvoor kiest: via **Excel opnieuw inlezen** in de app of via `Bijwerken.cmd`. Beide manieren behouden de paginamodellen.
+- Bij het starten gebruikt de app de laatst ingelezen Excel-gegevens. Excel wordt pas opnieuw gelezen als je daarvoor kiest, via `Bijwerken.cmd`. Dat behoudt de paginamodellen.
 - Ook als Excel vergrendeld is, kun je paginamodellen opslaan.
 - Gaat er iets mis bij het inlezen, dan blijft de vorige pagina behouden.
 
 ### Na wijzigingen in Excel
 1. Sla `Inventaris.xlsx` op en sluit Excel.
-2. Klik **Excel opnieuw inlezen** in de app, of dubbelklik op `Bijwerken.cmd`.
+2. Dubbelklik op `Bijwerken.cmd`.
 3. Vernieuw `data\index.html` in de browser.
 
 > [!WARNING]
